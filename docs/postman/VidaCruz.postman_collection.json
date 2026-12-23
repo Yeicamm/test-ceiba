@@ -1,0 +1,548 @@
+{
+  "info": {
+    "_postman_id": "vidacruz-triaje-asistente",
+    "name": "VidaCruz - Triaje y asistente",
+    "description": "Coleccion REST para barrer RF-01 a RF-06, reglas de negocio, seguridad y observabilidad. Importar tambien VidaCruz.postman_environment.json y seleccionar el environment VidaCruz local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "triageUrl", "value": "http://localhost:8081" },
+    { "key": "asistenteUrl", "value": "http://localhost:8082" },
+    { "key": "triageApiKey", "value": "local-triage-key" },
+    { "key": "asistenteApiKey", "value": "local-asistente-key" },
+    { "key": "e1Id", "value": "" },
+    { "key": "e2Id", "value": "" },
+    { "key": "e3Id", "value": "" },
+    { "key": "e4Id", "value": "" },
+    { "key": "e5Id", "value": "" },
+    { "key": "e6Id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "00 Salud",
+      "item": [
+        {
+          "name": "Triage health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{triageUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Triage liveness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{triageUrl}}/actuator/health/liveness"
+          }
+        },
+        {
+          "name": "Triage readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{triageUrl}}/actuator/health/readiness"
+          }
+        },
+        {
+          "name": "Asistente health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{asistenteUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Asistente liveness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{asistenteUrl}}/actuator/health/liveness"
+          }
+        },
+        {
+          "name": "Asistente readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{asistenteUrl}}/actuator/health/readiness"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Seguridad",
+      "item": [
+        {
+          "name": "POST paciente sin API key -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Ana Perez\",\n  \"edad\": 40,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor toracico\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        },
+        {
+          "name": "GET estado-urgencias sin API key -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{asistenteUrl}}/asistente/estado-urgencias"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 RF-01 Registro E1-E6",
+      "item": [
+        {
+          "name": "E1 CRITICO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('e1Id', json.id);",
+                  "pm.collectionVariables.set('e1Id', json.id);",
+                  "pm.test('CRITICO', function () { pm.expect(json.nivel).to.eql('CRITICO'); });",
+                  "pm.test('REGISTRADO', function () { pm.expect(json.estado).to.eql('REGISTRADO'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" },
+              { "key": "X-Correlation-Id", "value": "postman-e1" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Ana Perez\",\n  \"edad\": 40,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor toracico\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        },
+        {
+          "name": "E2 URGENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('e2Id', json.id);",
+                  "pm.collectionVariables.set('e2Id', json.id);",
+                  "pm.test('URGENTE', function () { pm.expect(json.nivel).to.eql('URGENTE'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Luis Gomez\",\n  \"edad\": 55,\n  \"frecuenciaCardiaca\": 95,\n  \"presionSistolica\": 150,\n  \"presionDiastolica\": 95,\n  \"spo2\": 91,\n  \"temperatura\": 37.0,\n  \"dolor\": 4,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dificultad para respirar\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        },
+        {
+          "name": "E3 URGENTE_2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('e3Id', json.id);",
+                  "pm.collectionVariables.set('e3Id', json.id);",
+                  "pm.test('URGENTE_2', function () { pm.expect(json.nivel).to.eql('URGENTE_2'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Marta Ruiz\",\n  \"edad\": 33,\n  \"frecuenciaCardiaca\": 88,\n  \"presionSistolica\": 130,\n  \"presionDiastolica\": 85,\n  \"spo2\": 98,\n  \"temperatura\": 38.2,\n  \"dolor\": 6,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Fiebre\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        },
+        {
+          "name": "E4 NO_URGENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('e4Id', json.id);",
+                  "pm.collectionVariables.set('e4Id', json.id);",
+                  "pm.test('NO_URGENTE', function () { pm.expect(json.nivel).to.eql('NO_URGENTE'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Jorge Diaz\",\n  \"edad\": 28,\n  \"frecuenciaCardiaca\": 72,\n  \"presionSistolica\": 120,\n  \"presionDiastolica\": 80,\n  \"spo2\": 99,\n  \"temperatura\": 36.5,\n  \"dolor\": 2,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Herida por cortar\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        },
+        {
+          "name": "E5 NO_URGENTE_2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('e5Id', json.id);",
+                  "pm.collectionVariables.set('e5Id', json.id);",
+                  "pm.test('NO_URGENTE_2', function () { pm.expect(json.nivel).to.eql('NO_URGENTE_2'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Sofia Leon\",\n  \"edad\": 61,\n  \"frecuenciaCardiaca\": 70,\n  \"presionSistolica\": 115,\n  \"presionDiastolica\": 75,\n  \"spo2\": 99,\n  \"temperatura\": 36.4,\n  \"dolor\": 0,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Renovacion de recetario\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        },
+        {
+          "name": "E6 CRITICO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('e6Id', json.id);",
+                  "pm.collectionVariables.set('e6Id', json.id);",
+                  "pm.test('CRITICO', function () { pm.expect(json.nivel).to.eql('CRITICO'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Pedro Nino\",\n  \"edad\": 70,\n  \"frecuenciaCardiaca\": 35,\n  \"presionSistolica\": 80,\n  \"presionDiastolica\": 50,\n  \"spo2\": 85,\n  \"temperatura\": 35.9,\n  \"dolor\": 0,\n  \"gcs\": 6,\n  \"quejaPrincipal\": \"Inconsciente\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Validaciones 400",
+      "item": [
+        {
+          "name": "FC fuera de rango -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Ana Perez\",\n  \"edad\": 40,\n  \"frecuenciaCardiaca\": 10,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor toracico\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        },
+        {
+          "name": "Diastolica >= sistolica -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Ana Perez\",\n  \"edad\": 40,\n  \"frecuenciaCardiaca\": 80,\n  \"presionSistolica\": 110,\n  \"presionDiastolica\": 120,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor toracico\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 RF-02 Estados",
+      "item": [
+        {
+          "name": "GET paciente E2",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "url": "{{triageUrl}}/triage/pacientes/{{e2Id}}"
+          }
+        },
+        {
+          "name": "PATCH E2 a EN_CONSULTA",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_CONSULTA\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes/{{e2Id}}/estado"
+          }
+        },
+        {
+          "name": "PATCH E2 a ALTA",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes/{{e2Id}}/estado"
+          }
+        },
+        {
+          "name": "PATCH E4 alta directa",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes/{{e4Id}}/estado"
+          }
+        },
+        {
+          "name": "PATCH E2 ALTA a EN_CONSULTA -> 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_CONSULTA\"\n}"
+            },
+            "url": "{{triageUrl}}/triage/pacientes/{{e2Id}}/estado"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 RF-03 SLA",
+      "item": [
+        {
+          "name": "GET E1 antes de escalar",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "url": "{{triageUrl}}/triage/pacientes/{{e1Id}}"
+          }
+        },
+        {
+          "name": "GET E1 despues de 70s (debe estar escalado)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "url": "{{triageUrl}}/triage/pacientes/{{e1Id}}"
+          }
+        },
+        {
+          "name": "GET E1 otra vez (idempotencia RN-03)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "url": "{{triageUrl}}/triage/pacientes/{{e1Id}}"
+          }
+        },
+        {
+          "name": "GET E6 despues de 70s",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "url": "{{triageUrl}}/triage/pacientes/{{e6Id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 RF-04 Asistente",
+      "item": [
+        {
+          "name": "Consulta PROTO-001 crisis hipertensiva",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{asistenteApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"Cuales son las medidas iniciales ante una crisis hipertensiva?\"\n}"
+            },
+            "url": "{{asistenteUrl}}/asistente/consulta"
+          }
+        },
+        {
+          "name": "Consulta PROTO-002 antibiotico sepsis",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{asistenteApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"Cuando se administra el primer antibiotico en sepsis?\"\n}"
+            },
+            "url": "{{asistenteUrl}}/asistente/consulta"
+          }
+        },
+        {
+          "name": "Consulta sin protocolo diabetes",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{asistenteApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"Cual es el tratamiento de primera linea para la diabetes tipo 2?\"\n}"
+            },
+            "url": "{{asistenteUrl}}/asistente/consulta"
+          }
+        },
+        {
+          "name": "GET estado-urgencias",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{asistenteApiKey}}" }
+            ],
+            "url": "{{asistenteUrl}}/asistente/estado-urgencias"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 RF-05 Reporte",
+      "item": [
+        {
+          "name": "GET reporte de operacion",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{triageApiKey}}" }
+            ],
+            "url": {
+              "raw": "{{triageUrl}}/triage/reportes/operacion?desde=2026-12-22T00:00:00Z&hasta=2026-12-24T00:00:00Z",
+              "host": ["{{triageUrl}}"],
+              "path": ["triage", "reportes", "operacion"],
+              "query": [
+                { "key": "desde", "value": "2026-12-22T00:00:00Z" },
+                { "key": "hasta", "value": "2026-12-24T00:00:00Z" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Observabilidad",
+      "item": [
+        {
+          "name": "Triage prometheus",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{triageUrl}}/actuator/prometheus"
+          }
+        },
+        {
+          "name": "Asistente prometheus",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{asistenteUrl}}/actuator/prometheus"
+          }
+        }
+      ]
+    }
+  ]
+}
