@@ -1,0 +1,50 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: triage-service
+  r2dbc:
+    url: ${TRIAGE_R2DBC_URL:r2dbc:postgresql://localhost:5432/triage}
+    username: ${TRIAGE_DB_USER:triage}
+    password: ${TRIAGE_DB_PASSWORD:triage}
+  sql:
+    init:
+      mode: always
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+triage:
+  api-key: ${TRIAGE_API_KEY:local-triage-key}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    topic: triaje.eventos
+  sla:
+    intervalo-ms: ${TRIAGE_SLA_INTERVALO_MS:15000}
+    minutos:
+      CRITICO: ${TRIAGE_SLA_CRITICO:5}
+      URGENTE: ${TRIAGE_SLA_URGENTE:10}
+      URGENTE_2: ${TRIAGE_SLA_URGENTE_2:30}
+      NO_URGENTE: ${TRIAGE_SLA_NO_URGENTE:60}
+      NO_URGENTE_2: ${TRIAGE_SLA_NO_URGENTE_2:120}
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{correlationId:-}]"

@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: asistente-service
+  namespace: vidacruz
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: asistente-service
+  template:
+    metadata:
+      labels:
+        app: asistente-service
+    spec:
+      containers:
+        - name: asistente-service
+          image: vidacruzacr.azurecr.io/asistente-service:1.0.0
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - secretRef:
+                name: asistente-secrets
+            - configMapRef:
+                name: asistente-config
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8082
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8082
+            initialDelaySeconds: 20
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: asistente-service
+  namespace: vidacruz
+spec:
+  type: LoadBalancer
+  selector:
+    app: asistente-service
+  ports:
+    - port: 80
+      targetPort: 8082

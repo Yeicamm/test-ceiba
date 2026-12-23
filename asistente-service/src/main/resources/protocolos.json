@@ -1,0 +1,37 @@
+[
+  {
+    "protocolo": "PROTO-001",
+    "seccion": "Definicion",
+    "contenido": "Crisis hipertensiva: presion arterial mayor o igual a 180/120 mmHg. Si hay dano de organo diana es emergencia; si no, urgencia."
+  },
+  {
+    "protocolo": "PROTO-001",
+    "seccion": "Medidas iniciales",
+    "contenido": "Reconfirmar la presion tras 5 minutos de reposo. No reducir la presion mas de un 25% en la primera hora. Vigilar signos de encefalopatia."
+  },
+  {
+    "protocolo": "PROTO-001",
+    "seccion": "Contraindicaciones",
+    "contenido": "Nifedipino sublingual. Reduccion intravenosa rapida sin monitorizacion en cuidados intensivos."
+  },
+  {
+    "protocolo": "PROTO-002",
+    "seccion": "Criterios",
+    "contenido": "Sepsis qSOFA: 2 o mas de frecuencia respiratoria mayor o igual a 22, alteracion del estado mental, presion sistolica menor o igual a 100 mmHg."
+  },
+  {
+    "protocolo": "PROTO-002",
+    "seccion": "Acciones iniciales",
+    "contenido": "Lactato y hemocultivos antes del antibiotico. Antibiotico de amplio espectro en la primera hora. Fluidoterapia con 30 ml/kg de cristaloides si hay hipotension o lactato mayor o igual a 4."
+  },
+  {
+    "protocolo": "PROTO-003",
+    "seccion": "Clasificacion",
+    "contenido": "Deshidratacion pediatrica: leve perdida 3-5% del peso, moderada 5-8%, severa mayor a 8% o alteracion del estado mental."
+  },
+  {
+    "protocolo": "PROTO-003",
+    "seccion": "Rehidratacion",
+    "contenido": "Leve o moderada sin vomito: solucion oral 50 ml/kg en 4 horas. Severa: via intravenosa, bolo de 20 ml/kg."
+  }
+]
